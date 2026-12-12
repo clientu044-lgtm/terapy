@@ -9,6 +9,7 @@
 </head>
 <body>
   <main>
+    <div id="toast" role="status"></div>
     <header>
       <div>
         <h1>Terapy</h1>
@@ -16,6 +17,14 @@
       </div>
       <div id="jam">--:--:--</div>
     </header>
+
+    <section class="kartu hero">
+      <div>
+        <h2>Rileks sejenak</h2>
+        <p>Tarik napas, longgarkan bahu, dan biarkan getarannya bekerja.</p>
+      </div>
+      <img src="alat.svg" alt="Ilustrasi alat pijat">
+    </section>
 
     <div class="tata">
     <div class="alat">
@@ -27,28 +36,63 @@
       <p id="info">Masukkan ID alat</p>
     </section>
 
-    <section class="status">
-      <div class="utama">
-        <span>Status alat</span><b id="status">-</b>
-        <span>Sisa waktu</span><b id="sisa">--:--</b>
-      </div>
-      <div><span>Mode</span><b id="mode">-</b></div>
-      <div><span>Level</span><b id="level">-</b></div>
-      <div><span>Kipas</span><b id="kipas">-</b></div>
-      <div><span>Baterai</span><b id="baterai">-</b></div>
+    <section class="kartu pusat">
+      <div id="cincin"><div>
+        <span id="status">-</span><b id="sisa">--:--</b><small>sisa waktu</small>
+      </div></div>
+      <button data-cmd="jeda" id="jeda" disabled>Jeda</button>
+      <button data-cmd="off" class="mati" disabled>STOP</button>
     </section>
 
     <section class="kartu">
-      <h2>Kontrol</h2>
-      <div class="kontrol">
-        <button data-cmd="mode:BIASA" disabled>Biasa</button>
-        <button data-cmd="mode:OTOMATIS" disabled>Otomatis</button>
-        <button data-cmd="minus" disabled>&minus; Level</button>
-        <button data-cmd="plus" disabled>+ Level</button>
-        <button data-cmd="off" class="mati" disabled>Matikan alat</button>
+      <h2>Mode cepat</h2>
+      <div class="tiga">
+        <button data-preset="relaks" disabled>Relaks<small>lembut, 10 mnt</small></button>
+        <button data-preset="segar" disabled>Segar<small>sedang, 10 mnt</small></button>
+        <button data-preset="intens" disabled>Intens<small>kuat, 5 mnt</small></button>
+      </div>
+      <h3>Kekuatan getar</h3>
+      <div class="lima">
+        <button data-cmd="level:1" disabled>1</button><button data-cmd="level:2" disabled>2</button><button data-cmd="level:3" disabled>3</button><button data-cmd="level:4" disabled>4</button><button data-cmd="level:5" disabled>5</button>
+      </div>
+      <h3>Pola getar</h3>
+      <div class="tiga">
+        <button data-cmd="pola:0" disabled>Kontinu</button><button data-cmd="pola:1" disabled>Denyut</button><button data-cmd="pola:2" disabled>Gelombang</button>
+      </div>
+      <h3>Kipas</h3>
+      <div class="dua-tombol">
+        <button data-cmd="mode:BIASA" disabled>Biasa (mati)</button><button data-cmd="mode:OTOMATIS" disabled>Otomatis (hidup)</button>
+      </div>
+      <h3>Timer (menghitung ulang)</h3>
+      <div class="empat">
+        <button data-cmd="timer:5" disabled>5 mnt</button><button data-cmd="timer:10" disabled>10 mnt</button><button data-cmd="timer:15" disabled>15 mnt</button><button data-cmd="timer:20" disabled>20 mnt</button>
       </div>
     </section>
 
+    <section class="kartu">
+      <h2>Monitoring langsung</h2>
+      <div class="ringkas monitor">
+        <div><span>Tenaga motor</span><b id="motor">-</b></div>
+        <div><span>Kipas</span><b id="kipas">-</b></div>
+        <div><span>Baterai</span><b id="baterai">-</b></div>
+        <div><span>Tegangan</span><b id="volt">-</b></div>
+        <div><span>Sinyal WiFi alat</span><b id="rssi">-</b></div>
+        <div><span>Data terakhir</span><b id="update">-</b></div>
+      </div>
+      <p class="kecil">Tenaga motor 60 detik terakhir</p>
+      <div id="gLive" class="grafik"></div>
+      <label class="kecil"><input type="checkbox" id="suara" checked> Bunyi notifikasi</label>
+    </section>
+
+    <details class="kartu">
+      <summary>Panduan pemakaian aman</summary>
+      <ul>
+        <li>Mulai dari level 1, naikkan pelan-pelan.</li>
+        <li>Jangan terlalu lama di satu titik. Berhenti jika sakit, kebas, atau kulit memerah.</li>
+        <li>Jangan dipakai pada luka, bengkak, patah tulang, kepala, atau leher bagian depan.</li>
+        <li>Tanya dokter dulu jika hamil, memakai alat pacu jantung, atau punya gangguan pembuluh darah.</li>
+      </ul>
+    </details>
     </div>
 
     <div class="laporan">
@@ -72,6 +116,7 @@
     <section class="kartu"><h2 id="judulHarian">Pemakaian per hari (menit)</h2><div id="gHarian" class="grafik"></div></section>
     <section class="kartu"><h2>Pemakaian per jam (menit)</h2><div id="gJam" class="grafik"></div></section>
     <div class="dua">
+      <section class="kartu"><h2>Pola getar</h2><div id="gPola"></div></section>
       <section class="kartu"><h2>Mode</h2><div id="gMode"></div></section>
       <section class="kartu"><h2>Level pijat</h2><div id="gLevel"></div></section>
     </div>

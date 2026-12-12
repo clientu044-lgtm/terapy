@@ -39,6 +39,11 @@ function simpanRiwayat() {
 function catat(d) {
   const now = Date.now();
   let s = riwayat[riwayat.length - 1];
+  if (d.jeda) {
+    if (s) s.akhir = now; // sesi tetap, waktu jeda tidak dihitung
+    terakhir = null;
+    return simpanRiwayat();
+  }
   // jeda lebih dari 15 detik atau ganti hari = sesi baru
   if (!s || now - s.akhir > 15000 || new Date(s.mulai).toDateString() !== new Date(now).toDateString()) {
     s = { mulai: now, akhir: now, detik: 0 };
@@ -56,6 +61,7 @@ function catat(d) {
     tambah('jam', new Date(now).getHours());
     tambah('mode', d.mode);
     tambah('level', d.level);
+    tambah('pola', d.pola);
   }
   s.akhir = now;
   terakhir = now;
@@ -99,6 +105,7 @@ function hitung() {
     jam: Array.from({ length: 24 }, (_, i) => ({ l: duaAngka(i), v: gabung('jam', i) / 60 })),
     mode: ['BIASA', 'OTOMATIS'].map((m) => ({ l: m, v: gabung('mode', m) })),
     level: [1, 2, 3, 4, 5].map((n) => ({ l: `Level ${n}`, v: gabung('level', n) })),
+    pola: NAMA_POLA.map((l, i) => ({ l, v: gabung('pola', i) })),
     awal,
   };
 }
@@ -146,6 +153,7 @@ function gambarRiwayat() {
   el('gHarian').innerHTML = grafikBatang(r.harian);
   el('gJam').innerHTML = grafikBatang(r.jam);
   el('gMode').innerHTML = grafikBaris(r.mode);
+  el('gPola').innerHTML = grafikBaris(r.pola);
   el('gLevel').innerHTML = grafikBaris(r.level);
   el('riwayat').innerHTML = r.data.slice().reverse()
     .map((s) => `<tr>${barisTabel(s).map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')
@@ -195,6 +203,7 @@ function unduhPdf() {
 
   doc.addPage();
   y = tabel(16, ['Level', 'Durasi', 'Persentase'], persen(r.level));
+  y = tabel(y, ['Pola getar', 'Durasi', 'Persentase'], persen(r.pola));
   doc.setFontSize(12).setTextColor(...pink).text('Riwayat lengkap', 14, y);
   tabel(y + 4, ['Tanggal', 'Jam', 'Durasi', 'Mode', 'Level'],
     r.data.length ? r.data.map(barisTabel) : [['-', '-', '-', '-', '-']]);
@@ -208,35 +217,104 @@ function unduhPdf() {
   doc.save(`laporan-terapy-${d.getFullYear()}-${duaAngka(d.getMonth() + 1)}-${duaAngka(d.getDate())}.pdf`);
 }
 
+const PRESET = {
+  relaks: ['level:1', 'pola:2', 'mode:BIASA', 'timer:10'],
+  segar: ['level:3', 'pola:1', 'mode:OTOMATIS', 'timer:10'],
+  intens: ['level:5', 'pola:0', 'mode:OTOMATIS', 'timer:5'],
+};
+const NAMA_POLA = ['Kontinu', 'Denyut', 'Gelombang'];
+let live = Array(60).fill(0);
+let statusLalu = '';
+let sisaLalu = 0;
+let sudahIngatBaterai = false;
+let sudahIngatLama = false;
+let waktuToast = null;
+let audio = null;
+
+function beritahu(teks) {
+  const t = el('toast');
+  t.textContent = teks;
+  t.classList.add('tampil');
+  clearTimeout(waktuToast);
+  waktuToast = setTimeout(() => t.classList.remove('tampil'), 4000);
+  if (!el('suara').checked || !audio) return;
+  const o = audio.createOscillator();
+  const g = audio.createGain();
+  g.gain.value = 0.08;
+  o.frequency.value = 880;
+  o.connect(g).connect(audio.destination);
+  o.start();
+  o.stop(audio.currentTime + 0.2);
+}
+
 function aktifkan(ya) {
-  tombol.forEach((b) => (b.disabled = !ya));
+  document.querySelectorAll('[data-cmd], [data-preset]').forEach((b) => (b.disabled = !ya));
+}
+
+function gambarLive() {
+  const titik = live.map((v, i) => `${(i / 59) * 600},${110 - v}`).join(' ');
+  el('gLive').innerHTML = `<svg viewBox="0 0 600 120">
+    <polygon points="0,110 ${titik} 600,110" fill="#fbe4ec"/>
+    <polyline points="${titik}" fill="none" stroke="#a84d6e" stroke-width="3"/></svg>`;
 }
 
 function kosongkan(status) {
-  ['mode', 'level', 'kipas', 'baterai'].forEach((id) => (el(id).textContent = '-'));
+  ['motor', 'kipas', 'baterai', 'volt', 'rssi'].forEach((id) => (el(id).textContent = '-'));
   el('status').textContent = status;
   el('sisa').textContent = '--:--';
+  el('cincin').style.setProperty('--p', 0);
   terakhir = null;
   tombol.forEach((b) => b.classList.remove('aktif'));
+  document.body.classList.remove('bergetar');
   aktifkan(false);
 }
 
 function tampil(d, tersimpan) {
   clearTimeout(batasWaktu);
-  if (d.status === 'OFFLINE') return kosongkan('OFFLINE');
+  if (d.status === 'OFFLINE') {
+    if (statusLalu === 'HIDUP') beritahu(sisaLalu <= 3 ? 'Sesi selesai. Alat mati.' : 'Alat dimatikan.');
+    statusLalu = d.status;
+    return kosongkan('OFFLINE');
+  }
+  if (statusLalu !== 'HIDUP' && d.status === 'HIDUP') beritahu('Alat terhubung');
+  statusLalu = d.status;
+  sisaLalu = d.sisa;
 
-  const menit = String(Math.floor(d.sisa / 60)).padStart(2, '0');
-  const detik = String(d.sisa % 60).padStart(2, '0');
-  el('status').textContent = d.status;
-  el('mode').textContent = d.mode;
-  el('level').textContent = d.level + ' / 5';
+  el('status').textContent = d.jeda ? 'JEDA' : d.status;
+  el('sisa').textContent = `${duaAngka(Math.floor(d.sisa / 60))}:${duaAngka(d.sisa % 60)}`;
+  el('cincin').style.setProperty('--p', d.durasi ? (d.sisa / (d.durasi * 60)) * 100 : 0);
+  el('motor').textContent = `${d.motor}%`;
   el('kipas').textContent = d.kipas ? 'ON' : 'OFF';
   el('baterai').textContent = `${d.baterai}%`;
-  tombol.forEach((b) => b.classList.toggle('aktif', b.dataset.cmd === 'mode:' + d.mode));
-  // pesan tersimpan di broker bukan data langsung, jadi tidak dicatat
-  if (d.status === 'HIDUP' && !tersimpan) catat(d);
-  el('sisa').textContent = `${menit}:${detik}`;
+  el('volt').textContent = `${d.volt.toFixed(2)} V`;
+  el('rssi').textContent = d.rssi > -60 ? 'Kuat' : d.rssi > -75 ? 'Sedang' : 'Lemah';
+  el('update').textContent = new Date().toLocaleTimeString('id-ID');
+  el('jeda').textContent = d.jeda ? 'Lanjutkan' : 'Jeda';
+  el('jeda').dataset.cmd = d.jeda ? 'lanjut' : 'jeda';
+
+  const dipilih = ['level:' + d.level, 'pola:' + d.pola, 'mode:' + d.mode, 'timer:' + d.durasi];
+  tombol.forEach((b) => b.classList.toggle('aktif', dipilih.includes(b.dataset.cmd)));
   aktifkan(d.status === 'HIDUP');
+  document.body.classList.toggle('bergetar', d.status === 'HIDUP' && !d.jeda);
+
+  live = [...live.slice(1), d.motor];
+  gambarLive();
+
+  // pesan tersimpan di broker bukan data langsung, jadi tidak dicatat
+  if (d.status === 'HIDUP' && !tersimpan) {
+    catat(d);
+    if (d.baterai <= 20 && !sudahIngatBaterai) {
+      sudahIngatBaterai = true;
+      beritahu('Baterai tinggal sedikit, segera dicas');
+    }
+    const hariIni = riwayat
+      .filter((s) => new Date(s.mulai).toDateString() === new Date().toDateString())
+      .reduce((a, s) => a + s.detik, 0);
+    if (hariIni > 1800 && !sudahIngatLama) {
+      sudahIngatLama = true;
+      beritahu('Hari ini sudah lebih dari 30 menit. Istirahatkan dulu ototnya.');
+    }
+  }
 
   // tidak ada data 5 detik = dianggap terputus
   batasWaktu = setTimeout(() => kosongkan('OFFLINE'), 5000);
@@ -276,9 +354,19 @@ el('form').addEventListener('submit', (e) => {
   hubungkan(id);
 });
 
-tombol.forEach((b) =>
-  b.addEventListener('click', () => client.publish(`${base}/cmd`, b.dataset.cmd))
+const kirim = (cmd) => client.publish(`${base}/cmd`, cmd);
+tombol.forEach((b) => b.addEventListener('click', () => kirim(b.dataset.cmd)));
+document.querySelectorAll('[data-preset]').forEach((b) =>
+  b.addEventListener('click', () => {
+    PRESET[b.dataset.preset].forEach(kirim);
+    beritahu('Mode cepat dipilih');
+  })
 );
+// browser hanya mengizinkan bunyi setelah halaman disentuh
+document.addEventListener('click', () => {
+  if (!audio && window.AudioContext) audio = new AudioContext();
+});
+gambarLive();
 
 el('pdf').addEventListener('click', unduhPdf);
 document.querySelectorAll('[data-hari]').forEach((b) =>
