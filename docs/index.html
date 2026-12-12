@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kontrol Alat Pijat</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <h1>Kontrol Alat Pijat</h1>
+
+    <form id="form">
+      <input id="id" placeholder="ID alat" required autocomplete="off">
+      <button>Hubungkan</button>
+    </form>
+    <p id="info">Masukkan ID alat</p>
+
+    <section class="data">
+      <div>Status<b id="status">-</b></div>
+      <div>Mode<b id="mode">-</b></div>
+      <div>Level<b id="level">-</b></div>
+      <div>Kipas<b id="kipas">-</b></div>
+      <div>Baterai<b id="baterai">-</b></div>
+      <div>Sisa waktu<b id="sisa">-</b></div>
+    </section>
+
+    <section class="kontrol">
+      <button data-cmd="mode:BIASA" disabled>Biasa</button>
+      <button data-cmd="mode:OTOMATIS" disabled>Otomatis</button>
+      <button data-cmd="minus" disabled>&minus;</button>
+      <button data-cmd="plus" disabled>+</button>
+      <button data-cmd="off" class="mati" disabled>Matikan</button>
+    </section>
+  </main>
+  <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
