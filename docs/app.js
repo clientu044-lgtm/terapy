@@ -9,7 +9,14 @@ let terakhir = null;    // waktu data "HIDUP" sebelumnya
 
 const duaAngka = (n) => String(n).padStart(2, '0');
 const jamMenit = (t) => new Date(t).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' });
-const lama = (d) => (d < 60 ? `${Math.round(d)} dtk` : `${Math.floor(d / 60)} mnt ${Math.round(d % 60)} dtk`);
+const lama = (d) => {
+  d = Math.round(d);
+  if (d < 60) return `${d} dtk`;
+  if (d < 3600) return `${Math.floor(d / 60)} mnt ${d % 60} dtk`;
+  return `${Math.floor(d / 3600)} jam ${Math.floor((d % 3600) / 60)} mnt`;
+};
+const tgl = (t) => new Date(t).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' });
+let rentang = 7; // jumlah hari yang ditampilkan, 0 = semua
 
 function jamBerjalan() {
   const now = new Date();
@@ -29,48 +36,176 @@ function simpanRiwayat() {
   try { localStorage.setItem('riwayat:' + idAlat, JSON.stringify(riwayat)); } catch (e) {}
 }
 
-function catat() {
+function catat(d) {
   const now = Date.now();
-  let sesi = riwayat[riwayat.length - 1];
+  let s = riwayat[riwayat.length - 1];
   // jeda lebih dari 15 detik atau ganti hari = sesi baru
-  if (!sesi || now - sesi.akhir > 15000 || new Date(sesi.mulai).toDateString() !== new Date(now).toDateString()) {
-    sesi = { mulai: now, akhir: now, detik: 0 };
-    riwayat.push(sesi);
-    riwayat = riwayat.slice(-500);
+  if (!s || now - s.akhir > 15000 || new Date(s.mulai).toDateString() !== new Date(now).toDateString()) {
+    s = { mulai: now, akhir: now, detik: 0 };
+    riwayat.push(s);
+    riwayat = riwayat.slice(-3000);
     terakhir = null;
   }
-  if (terakhir && now - terakhir < 5000) sesi.detik += (now - terakhir) / 1000;
-  sesi.akhir = now;
+  if (terakhir && now - terakhir < 5000) {
+    const dt = (now - terakhir) / 1000;
+    const tambah = (nama, kunci) => {
+      s[nama] = s[nama] || {};
+      s[nama][kunci] = (s[nama][kunci] || 0) + dt;
+    };
+    s.detik += dt;
+    tambah('jam', new Date(now).getHours());
+    tambah('mode', d.mode);
+    tambah('level', d.level);
+  }
+  s.akhir = now;
   terakhir = now;
   simpanRiwayat();
   gambarRiwayat();
 }
 
-function gambarRiwayat() {
-  const hari = [];
-  for (let i = 6; i >= 0; i--) {
-    const t = new Date();
-    t.setDate(t.getDate() - i);
-    const detik = riwayat
-      .filter((s) => new Date(s.mulai).toDateString() === t.toDateString())
-      .reduce((a, s) => a + s.detik, 0);
-    hari.push({ t, menit: detik / 60 });
-  }
-  const maks = Math.max(1, ...hari.map((h) => h.menit));
-  const bulat = (m) => (m > 0 && m < 10 ? m.toFixed(1) : Math.round(m));
-  el('grafik').innerHTML = hari.map((h) => `
-    <div class="kolom">
-      <div class="area"><span>${bulat(h.menit)}</span>
-        <div class="batang" style="height:${(h.menit / maks) * 82}%"></div></div>
-      <span>${h.t.toLocaleDateString('id-ID', { weekday: 'short' })}</span>
-      <span>${h.t.getDate()}/${h.t.getMonth() + 1}</span>
-    </div>`).join('');
-  el('total').textContent = `${bulat(hari[6].menit)} menit`;
+// kumpulkan semua angka laporan sesuai rentang yang dipilih
+function hitung() {
+  const awal = new Date();
+  awal.setHours(0, 0, 0, 0);
+  if (rentang) awal.setDate(awal.getDate() - (rentang - 1));
+  else if (riwayat.length) awal.setTime(new Date(riwayat[0].mulai).setHours(0, 0, 0, 0));
 
-  el('riwayat').innerHTML = riwayat.slice(-10).reverse().map((s) => `
-    <tr><td>${new Date(s.mulai).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}</td>
-    <td>${jamMenit(s.mulai)} - ${jamMenit(s.akhir)}</td><td>${lama(s.detik)}</td></tr>`).join('')
-    || '<tr><td colspan="3">Belum ada pemakaian</td></tr>';
+  const data = riwayat.filter((s) => s.mulai >= awal.getTime() && s.detik >= 1);
+  const total = data.reduce((a, s) => a + s.detik, 0);
+  const gabung = (nama, kunci) => data.reduce((a, s) => a + ((s[nama] || {})[kunci] || 0), 0);
+
+  // grafik harian; jika lebih dari 31 hari, dikelompokkan per bulan
+  const hariIni = new Date();
+  hariIni.setHours(0, 0, 0, 0);
+  const jumlahHari = Math.round((hariIni - awal) / 86400000) + 1;
+  const perBulan = jumlahHari > 31;
+  const label = (t) => (perBulan
+    ? t.toLocaleDateString('id-ID', { month: 'short', year: '2-digit' })
+    : `${t.getDate()}/${t.getMonth() + 1}`);
+  const kelompok = new Map();
+  for (let t = new Date(awal); t <= hariIni; t.setDate(t.getDate() + 1)) kelompok.set(label(t), 0);
+  data.forEach((s) => {
+    const k = label(new Date(s.mulai));
+    kelompok.set(k, kelompok.get(k) + s.detik / 60);
+  });
+
+  return {
+    data,
+    total,
+    perBulan,
+    rata: data.length ? total / data.length : 0,
+    terlama: data.reduce((a, s) => Math.max(a, s.detik), 0),
+    harian: [...kelompok].map(([l, v]) => ({ l, v })),
+    jam: Array.from({ length: 24 }, (_, i) => ({ l: duaAngka(i), v: gabung('jam', i) / 60 })),
+    mode: ['BIASA', 'OTOMATIS'].map((m) => ({ l: m, v: gabung('mode', m) })),
+    level: [1, 2, 3, 4, 5].map((n) => ({ l: `Level ${n}`, v: gabung('level', n) })),
+    awal,
+  };
+}
+
+const angka = (v) => (v > 0 && v < 10 ? v.toFixed(1) : String(Math.round(v)));
+
+function grafikBatang(isi) {
+  const L = 600, T = 220, kiri = 34, bawah = 24;
+  const maks = Math.max(1, ...isi.map((x) => x.v));
+  const lebar = (L - kiri) / isi.length;
+  const lompat = Math.ceil(isi.length / 12);
+  const y = (v) => 10 + (1 - v / maks) * (T - bawah - 10);
+  let svg = `<svg viewBox="0 0 ${L} ${T}">`;
+  [0, 0.5, 1].forEach((f) => {
+    svg += `<line x1="${kiri}" x2="${L}" y1="${y(maks * f)}" y2="${y(maks * f)}" stroke="#fbe4ec"/>
+      <text x="${kiri - 5}" y="${y(maks * f) + 4}" text-anchor="end">${angka(maks * f)}</text>`;
+  });
+  isi.forEach((x, i) => {
+    const px = kiri + i * lebar;
+    svg += `<rect x="${px + lebar * 0.15}" y="${y(x.v)}" width="${lebar * 0.7}" height="${y(0) - y(x.v)}" rx="3" fill="#e58cab"><title>${x.l}: ${angka(x.v)} menit</title></rect>`;
+    if (i % lompat === 0) svg += `<text x="${px + lebar / 2}" y="${T - 6}" text-anchor="middle">${x.l}</text>`;
+  });
+  return svg + '</svg>';
+}
+
+function grafikBaris(isi) {
+  const total = isi.reduce((a, x) => a + x.v, 0) || 1;
+  return isi.map((x) => `<div class="baris"><span>${x.l}</span>
+    <i><u style="width:${(x.v / total) * 100}%"></u></i>
+    <em>${Math.round((x.v / total) * 100)}%</em></div>`).join('');
+}
+
+const utama = (obj) => Object.entries(obj || {}).sort((a, b) => b[1] - a[1]).map((x) => x[0])[0] || '-';
+
+const barisTabel = (s) => [tgl(s.mulai), `${jamMenit(s.mulai)} - ${jamMenit(s.akhir)}`,
+  lama(s.detik), utama(s.mode), utama(s.level)];
+
+function gambarRiwayat() {
+  const r = hitung();
+  el('total').textContent = lama(r.total);
+  el('sesi').textContent = r.data.length;
+  el('rata').textContent = lama(r.rata);
+  el('lama').textContent = lama(r.terlama);
+  el('judulHarian').textContent = `Pemakaian per ${r.perBulan ? 'bulan' : 'hari'} (menit)`;
+  el('gHarian').innerHTML = grafikBatang(r.harian);
+  el('gJam').innerHTML = grafikBatang(r.jam);
+  el('gMode').innerHTML = grafikBaris(r.mode);
+  el('gLevel').innerHTML = grafikBaris(r.level);
+  el('riwayat').innerHTML = r.data.slice().reverse()
+    .map((s) => `<tr>${barisTabel(s).map((v) => `<td>${v}</td>`).join('')}</tr>`).join('')
+    || '<tr><td colspan="5">Belum ada pemakaian</td></tr>';
+}
+
+function unduhPdf() {
+  if (!window.jspdf) return alert('Pembuat PDF belum termuat. Cek internet lalu muat ulang halaman.');
+  const r = hitung();
+  const doc = new window.jspdf.jsPDF();
+  const pink = [168, 77, 110];
+  const tabel = (y, head, body) => {
+    doc.autoTable({ startY: y, head: [head], body, theme: 'grid',
+      headStyles: { fillColor: pink }, styles: { fontSize: 9 }, margin: { left: 14, right: 14 } });
+    return doc.lastAutoTable.finalY + 10;
+  };
+  const batang = (judul, isi, y) => {
+    doc.setFontSize(12).setTextColor(...pink).text(judul, 14, y);
+    const maks = Math.max(1, ...isi.map((x) => x.v));
+    const lebar = 182 / isi.length;
+    const lompat = Math.ceil(isi.length / 12);
+    doc.setFontSize(7).setTextColor(80);
+    doc.text(`maks ${angka(maks)} menit`, 196, y, { align: 'right' });
+    isi.forEach((x, i) => {
+      const t = (x.v / maks) * 45;
+      if (t > 0) doc.setFillColor(229, 140, 171).rect(14 + i * lebar + lebar * 0.15, y + 50 - t, lebar * 0.7, t, 'F');
+      if (i % lompat === 0) doc.text(x.l, 14 + i * lebar + lebar / 2, y + 55, { align: 'center' });
+    });
+    doc.setDrawColor(200).line(14, y + 50, 196, y + 50);
+    return y + 66;
+  };
+  const persen = (isi) => {
+    const total = isi.reduce((a, x) => a + x.v, 0) || 1;
+    return isi.map((x) => [x.l, lama(x.v), `${Math.round((x.v / total) * 100)}%`]);
+  };
+
+  doc.setFontSize(18).setTextColor(...pink).text('Laporan Pemakaian Terapy', 14, 18);
+  doc.setFontSize(10).setTextColor(80);
+  doc.text(`Periode: ${tgl(r.awal)} - ${tgl(Date.now())}`, 14, 26);
+  doc.text(`Dicetak: ${tgl(Date.now())} ${jamMenit(Date.now())}`, 14, 31);
+
+  let y = tabel(36, ['Total pemakaian', 'Jumlah sesi', 'Rata-rata per sesi', 'Sesi terlama'],
+    [[lama(r.total), r.data.length, lama(r.rata), lama(r.terlama)]]);
+  y = batang(`Pemakaian per ${r.perBulan ? 'bulan' : 'hari'}`, r.harian, y + 4);
+  y = batang('Pemakaian per jam', r.jam, y);
+  y = tabel(y, ['Mode', 'Durasi', 'Persentase'], persen(r.mode));
+
+  doc.addPage();
+  y = tabel(16, ['Level', 'Durasi', 'Persentase'], persen(r.level));
+  doc.setFontSize(12).setTextColor(...pink).text('Riwayat lengkap', 14, y);
+  tabel(y + 4, ['Tanggal', 'Jam', 'Durasi', 'Mode', 'Level'],
+    r.data.length ? r.data.map(barisTabel) : [['-', '-', '-', '-', '-']]);
+
+  const n = doc.getNumberOfPages();
+  for (let i = 1; i <= n; i++) {
+    doc.setPage(i);
+    doc.setFontSize(8).setTextColor(130).text(`Halaman ${i} / ${n}`, 196, 290, { align: 'right' });
+  }
+  const d = new Date();
+  doc.save(`laporan-terapy-${d.getFullYear()}-${duaAngka(d.getMonth() + 1)}-${duaAngka(d.getDate())}.pdf`);
 }
 
 function aktifkan(ya) {
@@ -99,7 +234,7 @@ function tampil(d, tersimpan) {
   el('baterai').textContent = `${d.baterai}%`;
   tombol.forEach((b) => b.classList.toggle('aktif', b.dataset.cmd === 'mode:' + d.mode));
   // pesan tersimpan di broker bukan data langsung, jadi tidak dicatat
-  if (d.status === 'HIDUP' && !tersimpan) catat();
+  if (d.status === 'HIDUP' && !tersimpan) catat(d);
   el('sisa').textContent = `${menit}:${detik}`;
   aktifkan(d.status === 'HIDUP');
 
@@ -143,6 +278,15 @@ el('form').addEventListener('submit', (e) => {
 
 tombol.forEach((b) =>
   b.addEventListener('click', () => client.publish(`${base}/cmd`, b.dataset.cmd))
+);
+
+el('pdf').addEventListener('click', unduhPdf);
+document.querySelectorAll('[data-hari]').forEach((b) =>
+  b.addEventListener('click', () => {
+    rentang = Number(b.dataset.hari);
+    document.querySelectorAll('[data-hari]').forEach((x) => x.classList.toggle('aktif', x === b));
+    gambarRiwayat();
+  })
 );
 
 el('hapus').addEventListener('click', () => {

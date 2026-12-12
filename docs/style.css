@@ -23,10 +23,32 @@ form button, button.aktif { background: var(--tua); color: #fff; }
 .utama b { font-size: 28px; color: var(--tua); }
 .kontrol { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
 .kontrol .mati { grid-column: 1 / -1; background: #fff; border: 2px solid var(--pink); }
-#grafik { display: flex; gap: 8px; height: 170px; margin-top: 10px; }
-.kolom { flex: 1; display: flex; flex-direction: column; align-items: center; font-size: 11px; }
-.area { flex: 1; width: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; }
-.batang { width: 70%; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, var(--pink), #f5bfd1); }
 table { width: 100%; border-collapse: collapse; font-size: 13px; }
 th, td { text-align: left; padding: 8px 4px; border-bottom: 1px solid var(--muda); }
 .garis { display: block; margin: 12px auto 0; font-size: 12px; padding: 8px 16px; }
+.filter { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+.filter button { padding: 8px 4px; font-size: 13px; }
+.ringkas { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.ringkas div { background: var(--latar); border: 1px solid var(--muda); border-radius: 14px; padding: 10px 12px; display: flex; flex-direction: column; }
+.ringkas span { font-size: 12px; opacity: .75; }
+.ringkas b { font-size: 18px; color: var(--tua); }
+#pdf { width: 100%; background: var(--tua); color: #fff; }
+.grafik svg { width: 100%; height: auto; display: block; }
+.grafik text { font-size: 11px; fill: var(--teks); }
+.baris { display: grid; grid-template-columns: 70px 1fr 66px; gap: 8px; align-items: center; font-size: 12px; margin: 8px 0; }
+.baris i { display: block; height: 10px; background: var(--muda); border-radius: 9px; overflow: hidden; }
+.baris i u { display: block; height: 100%; background: var(--pink); }
+.baris em { font-style: normal; text-align: right; }
+.gulir { max-height: 360px; overflow: auto; }
+td, th { white-space: nowrap; }
+.dua { display: grid; gap: 0 14px; }
+.laporan { min-width: 0; }
+@media (min-width: 900px) {
+  body { padding: 24px; }
+  main { max-width: 1160px; }
+  .tata { display: grid; grid-template-columns: 380px minmax(0, 1fr); gap: 18px; align-items: start; }
+  .alat { position: sticky; top: 16px; }
+  .ringkas { grid-template-columns: repeat(4, 1fr); }
+  .dua { grid-template-columns: 1fr 1fr; }
+  .grafik svg { max-height: 260px; }
+}

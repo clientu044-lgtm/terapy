@@ -17,6 +17,8 @@
       <div id="jam">--:--:--</div>
     </header>
 
+    <div class="tata">
+    <div class="alat">
     <section class="kartu">
       <form id="form">
         <input id="id" placeholder="ID alat" required autocomplete="off">
@@ -47,23 +49,48 @@
       </div>
     </section>
 
-    <section class="kartu">
-      <h2>Grafik pemakaian 7 hari</h2>
-      <p class="kecil">Hari ini: <b id="total">0 menit</b></p>
-      <div id="grafik"></div>
-    </section>
+    </div>
 
+    <div class="laporan">
     <section class="kartu">
-      <h2>Riwayat pemakaian</h2>
-      <table>
-        <thead><tr><th>Tanggal</th><th>Jam</th><th>Durasi</th></tr></thead>
-        <tbody id="riwayat"></tbody>
-      </table>
-      <button id="hapus" class="garis">Hapus riwayat</button>
+      <h2>Laporan pemakaian</h2>
+      <div class="filter">
+        <button data-hari="1">Hari ini</button>
+        <button data-hari="7" class="aktif">7 hari</button>
+        <button data-hari="30">30 hari</button>
+        <button data-hari="0">Semua</button>
+      </div>
+      <div class="ringkas">
+        <div><span>Total pemakaian</span><b id="total">-</b></div>
+        <div><span>Jumlah sesi</span><b id="sesi">-</b></div>
+        <div><span>Rata-rata per sesi</span><b id="rata">-</b></div>
+        <div><span>Sesi terlama</span><b id="lama">-</b></div>
+      </div>
+      <button id="pdf">Unduh laporan PDF</button>
       <p class="kecil">Riwayat dicatat saat halaman ini terbuka, dan disimpan di browser ini.</p>
     </section>
+    <section class="kartu"><h2 id="judulHarian">Pemakaian per hari (menit)</h2><div id="gHarian" class="grafik"></div></section>
+    <section class="kartu"><h2>Pemakaian per jam (menit)</h2><div id="gJam" class="grafik"></div></section>
+    <div class="dua">
+      <section class="kartu"><h2>Mode</h2><div id="gMode"></div></section>
+      <section class="kartu"><h2>Level pijat</h2><div id="gLevel"></div></section>
+    </div>
+    <section class="kartu">
+      <h2>Riwayat pemakaian</h2>
+      <div class="gulir">
+        <table>
+          <thead><tr><th>Tanggal</th><th>Jam</th><th>Durasi</th><th>Mode</th><th>Level</th></tr></thead>
+          <tbody id="riwayat"></tbody>
+        </table>
+      </div>
+      <button id="hapus" class="garis">Hapus riwayat</button>
+    </section>
+    </div>
+    </div>
   </main>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
