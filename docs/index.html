@@ -3,34 +3,64 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Kontrol Alat Pijat</title>
+  <title>Terapy - Kontrol Alat Pijat</title>
+  <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
   <main>
-    <h1>Kontrol Alat Pijat</h1>
+    <header>
+      <div>
+        <h1>Terapy</h1>
+        <p id="tanggal">-</p>
+      </div>
+      <div id="jam">--:--:--</div>
+    </header>
 
-    <form id="form">
-      <input id="id" placeholder="ID alat" required autocomplete="off">
-      <button>Hubungkan</button>
-    </form>
-    <p id="info">Masukkan ID alat</p>
-
-    <section class="data">
-      <div>Status<b id="status">-</b></div>
-      <div>Mode<b id="mode">-</b></div>
-      <div>Level<b id="level">-</b></div>
-      <div>Kipas<b id="kipas">-</b></div>
-      <div>Baterai<b id="baterai">-</b></div>
-      <div>Sisa waktu<b id="sisa">-</b></div>
+    <section class="kartu">
+      <form id="form">
+        <input id="id" placeholder="ID alat" required autocomplete="off">
+        <button>Hubungkan</button>
+      </form>
+      <p id="info">Masukkan ID alat</p>
     </section>
 
-    <section class="kontrol">
-      <button data-cmd="mode:BIASA" disabled>Biasa</button>
-      <button data-cmd="mode:OTOMATIS" disabled>Otomatis</button>
-      <button data-cmd="minus" disabled>&minus;</button>
-      <button data-cmd="plus" disabled>+</button>
-      <button data-cmd="off" class="mati" disabled>Matikan</button>
+    <section class="status">
+      <div class="utama">
+        <span>Status alat</span><b id="status">-</b>
+        <span>Sisa waktu</span><b id="sisa">--:--</b>
+      </div>
+      <div><span>Mode</span><b id="mode">-</b></div>
+      <div><span>Level</span><b id="level">-</b></div>
+      <div><span>Kipas</span><b id="kipas">-</b></div>
+      <div><span>Baterai</span><b id="baterai">-</b></div>
+    </section>
+
+    <section class="kartu">
+      <h2>Kontrol</h2>
+      <div class="kontrol">
+        <button data-cmd="mode:BIASA" disabled>Biasa</button>
+        <button data-cmd="mode:OTOMATIS" disabled>Otomatis</button>
+        <button data-cmd="minus" disabled>&minus; Level</button>
+        <button data-cmd="plus" disabled>+ Level</button>
+        <button data-cmd="off" class="mati" disabled>Matikan alat</button>
+      </div>
+    </section>
+
+    <section class="kartu">
+      <h2>Grafik pemakaian 7 hari</h2>
+      <p class="kecil">Hari ini: <b id="total">0 menit</b></p>
+      <div id="grafik"></div>
+    </section>
+
+    <section class="kartu">
+      <h2>Riwayat pemakaian</h2>
+      <table>
+        <thead><tr><th>Tanggal</th><th>Jam</th><th>Durasi</th></tr></thead>
+        <tbody id="riwayat"></tbody>
+      </table>
+      <button id="hapus" class="garis">Hapus riwayat</button>
+      <p class="kecil">Riwayat dicatat saat halaman ini terbuka, dan disimpan di browser ini.</p>
     </section>
   </main>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
