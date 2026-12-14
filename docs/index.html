@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -7,6 +8,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
   <main>
     <div id="toast" role="status"></div>
@@ -27,110 +29,146 @@
     </section>
 
     <div class="tata">
-    <div class="alat">
-    <section class="kartu">
-      <form id="form">
-        <input id="id" placeholder="ID alat" required autocomplete="off">
-        <button>Hubungkan</button>
-      </form>
-      <p id="info">Masukkan ID alat</p>
-    </section>
+      <div class="alat">
+        <section class="kartu">
+          <form id="form">
+            <input id="id" placeholder="ID alat" required autocomplete="off">
+            <button>Hubungkan</button>
+          </form>
+          <p id="info">Masukkan ID alat</p>
+        </section>
 
-    <section class="kartu pusat">
-      <div id="cincin"><div>
-        <span id="status">-</span><b id="sisa">--:--</b><small>sisa waktu</small>
-      </div></div>
-      <button data-cmd="jeda" id="jeda" disabled>Jeda</button>
-      <button data-cmd="off" class="mati" disabled>STOP</button>
-    </section>
+        <section class="kartu pusat">
+          <div id="cincin">
+            <div>
+              <span id="status">-</span><b id="sisa">--:--</b><small>sisa waktu</small>
+            </div>
+          </div>
+          <button data-cmd="jeda" id="jeda" disabled>Jeda</button>
+          <button data-cmd="off" class="mati" disabled>STOP</button>
+        </section>
 
-    <section class="kartu">
-      <h2>Mode cepat</h2>
-      <div class="tiga">
-        <button data-preset="relaks" disabled>Relaks<small>lembut, 10 mnt</small></button>
-        <button data-preset="segar" disabled>Segar<small>sedang, 10 mnt</small></button>
-        <button data-preset="intens" disabled>Intens<small>kuat, 5 mnt</small></button>
-      </div>
-      <h3>Kekuatan getar</h3>
-      <div class="lima">
-        <button data-cmd="level:1" disabled>1</button><button data-cmd="level:2" disabled>2</button><button data-cmd="level:3" disabled>3</button><button data-cmd="level:4" disabled>4</button><button data-cmd="level:5" disabled>5</button>
-      </div>
-      <h3>Pola getar</h3>
-      <div class="tiga">
-        <button data-cmd="pola:0" disabled>Kontinu</button><button data-cmd="pola:1" disabled>Denyut</button><button data-cmd="pola:2" disabled>Gelombang</button>
-      </div>
-      <h3>Kipas</h3>
-      <div class="dua-tombol">
-        <button data-cmd="mode:BIASA" disabled>Biasa (mati)</button><button data-cmd="mode:OTOMATIS" disabled>Otomatis (hidup)</button>
-      </div>
-      <h3>Timer (menghitung ulang)</h3>
-      <div class="empat">
-        <button data-cmd="timer:5" disabled>5 mnt</button><button data-cmd="timer:10" disabled>10 mnt</button><button data-cmd="timer:15" disabled>15 mnt</button><button data-cmd="timer:20" disabled>20 mnt</button>
-      </div>
-    </section>
+        <section class="kartu">
+          <h2>Mode cepat</h2>
+          <div class="tiga">
+            <button data-preset="relaks" disabled>Relaks<small>lembut, 10 mnt</small></button>
+            <button data-preset="segar" disabled>Segar<small>sedang, 10 mnt</small></button>
+            <button data-preset="intens" disabled>Intens<small>kuat, 5 mnt</small></button>
+          </div>
+          <h3>Kekuatan getar</h3>
+          <div class="lima">
+            <button data-cmd="level:1" disabled>1</button><button data-cmd="level:2" disabled>2</button><button
+              data-cmd="level:3" disabled>3</button><button data-cmd="level:4" disabled>4</button><button
+              data-cmd="level:5" disabled>5</button>
+          </div>
+          <h3>Pola getar</h3>
+          <div class="tiga">
+            <button data-cmd="pola:0" disabled>Kontinu</button><button data-cmd="pola:1" disabled>Denyut</button><button
+              data-cmd="pola:2" disabled>Gelombang</button>
+          </div>
+          <h3>Kipas</h3>
+          <div class="dua-tombol">
+            <button data-cmd="mode:BIASA" disabled>Biasa (mati)</button><button data-cmd="mode:OTOMATIS"
+              disabled>Otomatis (hidup)</button>
+          </div>
+          <h3>Timer (menghitung ulang)</h3>
+          <div class="empat">
+            <button data-cmd="timer:5" disabled>5 mnt</button><button data-cmd="timer:10" disabled>10
+              mnt</button><button data-cmd="timer:15" disabled>15 mnt</button><button data-cmd="timer:20" disabled>20
+              mnt</button>
+          </div>
+        </section>
 
-    <section class="kartu">
-      <h2>Monitoring langsung</h2>
-      <div class="ringkas monitor">
-        <div><span>Tenaga motor</span><b id="motor">-</b></div>
-        <div><span>Kipas</span><b id="kipas">-</b></div>
-        <div><span>Baterai</span><b id="baterai">-</b></div>
-        <div><span>Tegangan</span><b id="volt">-</b></div>
-        <div><span>Sinyal WiFi alat</span><b id="rssi">-</b></div>
-        <div><span>Data terakhir</span><b id="update">-</b></div>
-      </div>
-      <p class="kecil">Tenaga motor 60 detik terakhir</p>
-      <div id="gLive" class="grafik"></div>
-      <label class="kecil"><input type="checkbox" id="suara" checked> Bunyi notifikasi</label>
-    </section>
+        <section class="kartu">
+          <h2>Monitoring langsung</h2>
+          <div class="ringkas monitor">
+            <div><span>Tenaga motor</span><b id="motor">-</b></div>
+            <div><span>Kipas</span><b id="kipas">-</b></div>
+            <div><span>Baterai</span><b id="baterai">-</b></div>
+            <div><span>Tegangan</span><b id="volt">-</b></div>
+            <div><span>Sinyal WiFi alat</span><b id="rssi">-</b></div>
+            <div><span>Data terakhir</span><b id="update">-</b></div>
+          </div>
+          <p class="kecil">Tenaga motor 60 detik terakhir</p>
+          <div id="gLive" class="grafik"></div>
+          <label class="kecil"><input type="checkbox" id="suara" checked> Bunyi notifikasi</label>
+        </section>
 
-    <details class="kartu">
-      <summary>Panduan pemakaian aman</summary>
-      <ul>
-        <li>Mulai dari level 1, naikkan pelan-pelan.</li>
-        <li>Jangan terlalu lama di satu titik. Berhenti jika sakit, kebas, atau kulit memerah.</li>
-        <li>Jangan dipakai pada luka, bengkak, patah tulang, kepala, atau leher bagian depan.</li>
-        <li>Tanya dokter dulu jika hamil, memakai alat pacu jantung, atau punya gangguan pembuluh darah.</li>
-      </ul>
-    </details>
-    </div>
+        <details class="kartu">
+          <summary>Panduan pemakaian aman</summary>
+          <ul>
+            <li>Untuk yang pertama kali sebelum dinyalakan harap power di posisi ON atau aktif</li>
+            <li>Kemudian mulai dari level 1, naikkan pelan-pelan.</li>
+            <li>Hindari menekan terlalu keras atau kencang karena dapat merusak alat></li>
+            <li>Jauhkan dari air karena dapat merusak komponen yang ada di dalam alat
+            <li>
+            <li>Jangan dibanting dan hindari pemakain di luka bakar</li>
+            <li>Jangan terlalu lama di satu titik. Berhenti jika sakit, kebas, atau kulit memerah.</li>
+            <li>Jangan dipakai pada luka, bengkak, patah tulang, kepala, atau leher bagian depan.</li>
+            <li>Tanya dokter dulu jika hamil, memakai alat pacu jantung, atau punya gangguan pembuluh darah.</li>
+          </ul>
+        </details>
+      </div>
 
-    <div class="laporan">
-    <section class="kartu">
-      <h2>Laporan pemakaian</h2>
-      <div class="filter">
-        <button data-hari="1">Hari ini</button>
-        <button data-hari="7" class="aktif">7 hari</button>
-        <button data-hari="30">30 hari</button>
-        <button data-hari="0">Semua</button>
+      <div class="laporan">
+        <section class="kartu">
+          <h2>Laporan pemakaian</h2>
+          <div class="filter">
+            <button data-hari="1">Hari ini</button>
+            <button data-hari="7" class="aktif">7 hari</button>
+            <button data-hari="30">30 hari</button>
+            <button data-hari="0">Semua</button>
+          </div>
+          <div class="ringkas">
+            <div><span>Total pemakaian</span><b id="total">-</b></div>
+            <div><span>Jumlah sesi</span><b id="sesi">-</b></div>
+            <div><span>Rata-rata per sesi</span><b id="rata">-</b></div>
+            <div><span>Sesi terlama</span><b id="lama">-</b></div>
+          </div>
+          <button id="pdf">Unduh laporan PDF</button>
+          <p class="kecil">Riwayat dicatat saat halaman ini terbuka, dan disimpan di browser ini.</p>
+        </section>
+        <section class="kartu">
+          <h2 id="judulHarian">Pemakaian per hari (menit)</h2>
+          <div id="gHarian" class="grafik"></div>
+        </section>
+        <section class="kartu">
+          <h2>Pemakaian per jam (menit)</h2>
+          <div id="gJam" class="grafik"></div>
+        </section>
+        <div class="dua">
+          <section class="kartu">
+            <h2>Pola getar</h2>
+            <div id="gPola"></div>
+          </section>
+          <section class="kartu">
+            <h2>Mode</h2>
+            <div id="gMode"></div>
+          </section>
+          <section class="kartu">
+            <h2>Level pijat</h2>
+            <div id="gLevel"></div>
+          </section>
+        </div>
+        <section class="kartu">
+          <h2>Riwayat pemakaian</h2>
+          <div class="gulir">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tanggal</th>
+                  <th>Jam</th>
+                  <th>Durasi</th>
+                  <th>Mode</th>
+                  <th>Level</th>
+                </tr>
+              </thead>
+              <tbody id="riwayat"></tbody>
+            </table>
+          </div>
+          <button id="hapus" class="garis">Hapus riwayat</button>
+        </section>
       </div>
-      <div class="ringkas">
-        <div><span>Total pemakaian</span><b id="total">-</b></div>
-        <div><span>Jumlah sesi</span><b id="sesi">-</b></div>
-        <div><span>Rata-rata per sesi</span><b id="rata">-</b></div>
-        <div><span>Sesi terlama</span><b id="lama">-</b></div>
-      </div>
-      <button id="pdf">Unduh laporan PDF</button>
-      <p class="kecil">Riwayat dicatat saat halaman ini terbuka, dan disimpan di browser ini.</p>
-    </section>
-    <section class="kartu"><h2 id="judulHarian">Pemakaian per hari (menit)</h2><div id="gHarian" class="grafik"></div></section>
-    <section class="kartu"><h2>Pemakaian per jam (menit)</h2><div id="gJam" class="grafik"></div></section>
-    <div class="dua">
-      <section class="kartu"><h2>Pola getar</h2><div id="gPola"></div></section>
-      <section class="kartu"><h2>Mode</h2><div id="gMode"></div></section>
-      <section class="kartu"><h2>Level pijat</h2><div id="gLevel"></div></section>
-    </div>
-    <section class="kartu">
-      <h2>Riwayat pemakaian</h2>
-      <div class="gulir">
-        <table>
-          <thead><tr><th>Tanggal</th><th>Jam</th><th>Durasi</th><th>Mode</th><th>Level</th></tr></thead>
-          <tbody id="riwayat"></tbody>
-        </table>
-      </div>
-      <button id="hapus" class="garis">Hapus riwayat</button>
-    </section>
-    </div>
     </div>
   </main>
   <script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
@@ -138,4 +176,5 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
   <script src="app.js"></script>
 </body>
+
 </html>

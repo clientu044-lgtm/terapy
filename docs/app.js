@@ -33,7 +33,7 @@ function muatRiwayat() {
 }
 
 function simpanRiwayat() {
-  try { localStorage.setItem('riwayat:' + idAlat, JSON.stringify(riwayat)); } catch (e) {}
+  try { localStorage.setItem('riwayat:' + idAlat, JSON.stringify(riwayat)); } catch (e) { }
 }
 
 function catat(d) {
@@ -120,12 +120,12 @@ function grafikBatang(isi) {
   const y = (v) => 10 + (1 - v / maks) * (T - bawah - 10);
   let svg = `<svg viewBox="0 0 ${L} ${T}">`;
   [0, 0.5, 1].forEach((f) => {
-    svg += `<line x1="${kiri}" x2="${L}" y1="${y(maks * f)}" y2="${y(maks * f)}" stroke="#fbe4ec"/>
+    svg += `<line x1="${kiri}" x2="${L}" y1="${y(maks * f)}" y2="${y(maks * f)}" stroke="#d9f0ea"/>
       <text x="${kiri - 5}" y="${y(maks * f) + 4}" text-anchor="end">${angka(maks * f)}</text>`;
   });
   isi.forEach((x, i) => {
     const px = kiri + i * lebar;
-    svg += `<rect x="${px + lebar * 0.15}" y="${y(x.v)}" width="${lebar * 0.7}" height="${y(0) - y(x.v)}" rx="3" fill="#e58cab"><title>${x.l}: ${angka(x.v)} menit</title></rect>`;
+    svg += `<rect x="${px + lebar * 0.15}" y="${y(x.v)}" width="${lebar * 0.7}" height="${y(0) - y(x.v)}" rx="3" fill="#20a89a"><title>${x.l}: ${angka(x.v)} menit</title></rect>`;
     if (i % lompat === 0) svg += `<text x="${px + lebar / 2}" y="${T - 6}" text-anchor="middle">${x.l}</text>`;
   });
   return svg + '</svg>';
@@ -141,7 +141,7 @@ function grafikBaris(isi) {
 const utama = (obj) => Object.entries(obj || {}).sort((a, b) => b[1] - a[1]).map((x) => x[0])[0] || '-';
 
 const barisTabel = (s) => [tgl(s.mulai), `${jamMenit(s.mulai)} - ${jamMenit(s.akhir)}`,
-  lama(s.detik), utama(s.mode), utama(s.level)];
+lama(s.detik), utama(s.mode), utama(s.level)];
 
 function gambarRiwayat() {
   const r = hitung();
@@ -164,14 +164,16 @@ function unduhPdf() {
   if (!window.jspdf) return alert('Pembuat PDF belum termuat. Cek internet lalu muat ulang halaman.');
   const r = hitung();
   const doc = new window.jspdf.jsPDF();
-  const pink = [168, 77, 110];
+  const aksen = [36, 86, 106];
   const tabel = (y, head, body) => {
-    doc.autoTable({ startY: y, head: [head], body, theme: 'grid',
-      headStyles: { fillColor: pink }, styles: { fontSize: 9 }, margin: { left: 14, right: 14 } });
+    doc.autoTable({
+      startY: y, head: [head], body, theme: 'grid',
+      headStyles: { fillColor: aksen }, styles: { fontSize: 9 }, margin: { left: 14, right: 14 }
+    });
     return doc.lastAutoTable.finalY + 10;
   };
   const batang = (judul, isi, y) => {
-    doc.setFontSize(12).setTextColor(...pink).text(judul, 14, y);
+    doc.setFontSize(12).setTextColor(...aksen).text(judul, 14, y);
     const maks = Math.max(1, ...isi.map((x) => x.v));
     const lebar = 182 / isi.length;
     const lompat = Math.ceil(isi.length / 12);
@@ -179,7 +181,7 @@ function unduhPdf() {
     doc.text(`maks ${angka(maks)} menit`, 196, y, { align: 'right' });
     isi.forEach((x, i) => {
       const t = (x.v / maks) * 45;
-      if (t > 0) doc.setFillColor(229, 140, 171).rect(14 + i * lebar + lebar * 0.15, y + 50 - t, lebar * 0.7, t, 'F');
+      if (t > 0) doc.setFillColor(32, 168, 154).rect(14 + i * lebar + lebar * 0.15, y + 50 - t, lebar * 0.7, t, 'F');
       if (i % lompat === 0) doc.text(x.l, 14 + i * lebar + lebar / 2, y + 55, { align: 'center' });
     });
     doc.setDrawColor(200).line(14, y + 50, 196, y + 50);
@@ -190,7 +192,7 @@ function unduhPdf() {
     return isi.map((x) => [x.l, lama(x.v), `${Math.round((x.v / total) * 100)}%`]);
   };
 
-  doc.setFontSize(18).setTextColor(...pink).text('Laporan Pemakaian Terapy', 14, 18);
+  doc.setFontSize(18).setTextColor(...aksen).text('Laporan Pemakaian Terapy', 14, 18);
   doc.setFontSize(10).setTextColor(80);
   doc.text(`Periode: ${tgl(r.awal)} - ${tgl(Date.now())}`, 14, 26);
   doc.text(`Dicetak: ${tgl(Date.now())} ${jamMenit(Date.now())}`, 14, 31);
@@ -204,7 +206,7 @@ function unduhPdf() {
   doc.addPage();
   y = tabel(16, ['Level', 'Durasi', 'Persentase'], persen(r.level));
   y = tabel(y, ['Pola getar', 'Durasi', 'Persentase'], persen(r.pola));
-  doc.setFontSize(12).setTextColor(...pink).text('Riwayat lengkap', 14, y);
+  doc.setFontSize(12).setTextColor(...aksen).text('Riwayat lengkap', 14, y);
   tabel(y + 4, ['Tanggal', 'Jam', 'Durasi', 'Mode', 'Level'],
     r.data.length ? r.data.map(barisTabel) : [['-', '-', '-', '-', '-']]);
 
@@ -254,8 +256,8 @@ function aktifkan(ya) {
 function gambarLive() {
   const titik = live.map((v, i) => `${(i / 59) * 600},${110 - v}`).join(' ');
   el('gLive').innerHTML = `<svg viewBox="0 0 600 120">
-    <polygon points="0,110 ${titik} 600,110" fill="#fbe4ec"/>
-    <polyline points="${titik}" fill="none" stroke="#a84d6e" stroke-width="3"/></svg>`;
+    <polygon points="0,110 ${titik} 600,110" fill="#d9f0ea"/>
+    <polyline points="${titik}" fill="none" stroke="#24566a" stroke-width="3"/></svg>`;
 }
 
 function kosongkan(status) {
@@ -350,7 +352,7 @@ function hubungkan(id) {
 el('form').addEventListener('submit', (e) => {
   e.preventDefault();
   const id = el('id').value.trim();
-  try { localStorage.setItem('idAlat', id); } catch (e) {}
+  try { localStorage.setItem('idAlat', id); } catch (e) { }
   hubungkan(id);
 });
 
@@ -395,4 +397,4 @@ try {
     el('id').value = simpan;
     hubungkan(simpan);
   }
-} catch (e) {}
+} catch (e) { }
